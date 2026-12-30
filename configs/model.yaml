@@ -1,0 +1,5 @@
+# Concept activations the linear layer reads, prob or logit.
+activation: prob
+
+# Strength of the L2 penalty on the dense linear layer.
+l2_strength: 1.0

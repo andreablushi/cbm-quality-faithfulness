@@ -1,0 +1,11 @@
+# Test instances explained by the TopK heuristics and EA+.
+instances: 1000
+
+# First of those instances also explained by EA, which starts from every concept.
+ea_instances: 100
+
+# Seed that draws the explained instances.
+seed: 0
+
+# Processes that explain instances.
+workers: 8

@@ -1,0 +1,54 @@
+[project]
+name = "cbm-quality-faithfulness"
+version = "0.1.0"
+description = "How do faithfulness and concept quality interact in concept bottleneck models?"
+readme = "README.md"
+authors = [
+    { name = "Andrea Blushi" }
+]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "ccbm",
+    "hydra-core>=1.3.7",
+    "numpy>=2.0",
+    "omegaconf>=2.3",
+    "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.16.2",
+]
+embed = [
+    "open-clip-torch>=3.0",
+    "pillow>=11.0",
+    "torch>=2.14.0",
+    "torchvision>=0.29.0",
+]
+
+[tool.uv.sources]
+ccbm = { git = "https://github.com/stefanoteso/ccbm", branch = "main" }
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[build-system]
+requires = ["uv_build>=0.10.2,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "D"]
+ignore = ["D100", "D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

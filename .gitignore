@@ -1,0 +1,25 @@
+# Data and runs
+/data
+/outputs
+/logs
+
+# Local Markdown files
+CLAUDE.md
+notes.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# uv
+.venv/
+.ruff_cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Hydra's record of a sweep
+multirun.yaml

@@ -1,0 +1,22 @@
+# The sections every stage reads, each from its own file.
+defaults:
+  - schema
+  - dataset@dataset
+  - embedding@embedding
+  - model@model
+  - explanation@explanation
+  - override /hydra/job_logging: none
+  - override /hydra/hydra_logging: none
+  - _self_
+
+# Where every stage writes its runs.
+output_root: outputs
+
+# No output folder, saved config or log file from Hydra, a sweep's runs included.
+hydra:
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: .
+  output_subdir: null
