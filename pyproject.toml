@@ -12,9 +12,12 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "ccbm",
     "hydra-core>=1.3.7",
+    "joblib>=1.4",
+    "matplotlib>=3.9",
     "numpy>=2.0",
     "omegaconf>=2.3",
     "pandas>=2.2",
+    "scikit-learn>=1.6",
 ]
 
 [dependency-groups]

@@ -67,18 +67,31 @@ class ModelConfig:
 
 
 @dataclass
-class ExplanationConfig:
-    """Which test instances are explained.
+class ExplainerConfig:
+    """Which algorithm explains the predictions.
 
     Attributes:
-        instances: How many the TopK heuristics and EA+ explain.
-        ea_instances: How many of the first ones EA also explains.
-        seed: The seed that draws them.
-        workers: How many processes explain them.
+        name: The algorithm, as the paper calls it.
+        rankings: The concept rankings it grows from, none to start from every concept.
+        shrink: Whether the concepts the prediction does not need are removed.
+    """
+
+    name: str = MISSING
+    rankings: list[str] = MISSING
+    shrink: bool = MISSING
+
+
+@dataclass
+class EvaluationConfig:
+    """How a trained model is evaluated.
+
+    Attributes:
+        instances: How many test instances are explained.
+        seed: The seed that draws them and grows the forests of the metrics.
+        workers: How many processes explain them and compute the metrics.
     """
 
     instances: int = MISSING
-    ea_instances: int = MISSING
     seed: int = MISSING
     workers: int = MISSING
 
@@ -90,14 +103,16 @@ class Config:
     Attributes:
         dataset: Which dataset is read.
         model: Which model is trained.
-        explanation: Which test instances are explained.
+        explainer: Which algorithm explains it.
+        evaluation: How it is evaluated.
         run_name: What the run's folder is called in every stage.
         output_root: Where every stage writes its runs.
     """
 
     dataset: DatasetConfig = field(default_factory=DatasetConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
-    explanation: ExplanationConfig = field(default_factory=ExplanationConfig)
+    explainer: ExplainerConfig = field(default_factory=ExplainerConfig)
+    evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
     run_name: str = MISSING
     output_root: str = MISSING
 

@@ -23,14 +23,14 @@ Extract [CUB-200-2011](https://data.caltech.edu/records/65de6-vp158) into `data/
 
 ```bash
 uv run --group clip python scripts/train.py --clip-only # images to CLIP features, once per dataset
-uv run python scripts/train.py model.activation=prob    # concept probe and linear layer, with their F1
-uv run python scripts/explain.py model.activation=prob  # explanation sizes of TopK, EA+ and EA
-uv run python scripts/report.py                         # tables and curves of every finished run
+uv run python scripts/train.py model.activation=prob    # concept probe and linear layer
+uv run python scripts/evaluate.py model.activation=prob # EA+ explanations, concept quality and accuracy
+uv run python scripts/report.py                         # table and curves of every finished evaluation
 ```
 
-`model.activation=logit` runs the other model, and any key in `configs/` can be overridden the same way.
+`model.activation=logit` runs the other model, `explainer=ea` and the others in `configs/explainer/` evaluate it with another algorithm, and any key in `configs/` can be overridden the same way.
 
-Each run is kept in `outputs/<stage>/<run_name>/` with its config, its command and the commit it ran on. A finished run is never repeated: delete its folder to run it again. The report is in `outputs/report/`.
+Each run is kept in `outputs/<stage>/<run_name>/`, with one folder per explainer inside an evaluation, with its config. A finished run is never repeated: delete its folder to run it again. The report is in `outputs/report/`.
 
 ## Run on Leonardo
 
@@ -39,7 +39,7 @@ cp .env.example .env    # then fill it in
 scripts/slurm/utils/submit.sh setup
 scripts/slurm/utils/submit.sh train --clip-only
 scripts/slurm/utils/submit.sh train model.activation=prob
-scripts/slurm/utils/submit.sh explain model.activation=prob
+scripts/slurm/utils/submit.sh evaluate model.activation=prob
 scripts/slurm/utils/submit.sh report
 ```
 

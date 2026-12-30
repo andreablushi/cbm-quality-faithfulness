@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=30G
 #SBATCH --output=logs/%x-%j.out
-# Runs one script, queued by submit.sh: stage.sbatch <train|explain|report> [flags] [key=value ...]
+# Runs one script, queued by submit.sh: stage.sbatch <train|evaluate|report> [flags] [key=value ...]
 set -euo pipefail
 source scripts/slurm/utils/env.sh
 "$UV_PROJECT_ENVIRONMENT/bin/python" "scripts/$1.py" "${@:2}"

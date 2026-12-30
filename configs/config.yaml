@@ -1,9 +1,10 @@
-# The sections every stage reads, a dataset and a model picked by name.
+# The sections every stage reads, a dataset, a model and an explainer picked by name.
 defaults:
   - schema
   - dataset: cub
   - model: cbm
-  - explanation@explanation
+  - explainer: ea_plus
+  - evaluation@evaluation
   - override /hydra/job_logging: none
   - override /hydra/hydra_logging: none
   - _self_

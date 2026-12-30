@@ -8,14 +8,14 @@ from cbm_quality_faithfulness.configs import Config
 
 FEATURES = "features"
 TRAIN = "train"
-EXPLAIN = "explain"
+EVALUATE = "evaluate"
 REPORT = "report"
 
-RECORD_FILE = "run.json"
+CONFIG_FILE = "config.yaml"
 FEATURES_FILE = "features.npy"
 MODEL_FILE = "model.pkl"
-SCORES_FILE = "scores.json"
-SIZES_FILE = "sizes.csv"
+METRICS_FILE = "metrics.json"
+EXPLANATIONS_FILE = "explanations.csv"
 
 
 def features_directory(config: Config) -> Path:
@@ -37,7 +37,7 @@ def run_directory(config: Config, stage: str) -> Path:
 
     Args:
         config: The run's config.
-        stage: The stage, `TRAIN` or `EXPLAIN`.
+        stage: The stage, `TRAIN` or `EVALUATE`.
 
     Returns:
         directory: The folder, there only once the run finished.

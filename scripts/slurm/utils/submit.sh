@@ -1,5 +1,5 @@
 #!/bin/bash
-# Submits one job from a login node: submit.sh <setup|train|explain|report> [flags] [key=value ...]
+# Submits one job from a login node: submit.sh <setup|train|evaluate|report> [flags] [key=value ...]
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 set -a
