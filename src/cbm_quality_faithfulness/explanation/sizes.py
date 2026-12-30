@@ -11,10 +11,8 @@ from ccbm.cdf import per_instance_kstar, sample_idx
 from ccbm.oracle import shrink
 from ccbm.parallel import init_single_threaded_worker
 
-from cbm_quality_faithfulness.architecture.cbm import ConceptBottleneckModel
-from cbm_quality_faithfulness.configs.schema import ExplanationConfig
-
-SIZES_FILE = "sizes.csv"
+from cbm_quality_faithfulness.configs import ExplanationConfig
+from cbm_quality_faithfulness.models.cbm import ConceptBottleneckModel
 
 ALGORITHMS = {
     "activation": "TopK-Act",
@@ -45,7 +43,7 @@ def measure_ea_explanation_size(
             model.bias,
             predicted,
             activations,
-            *model.activation_box,
+            *model.box,
             model.probe.groups,
         )
     )
@@ -79,7 +77,7 @@ def measure_every_explanation_size(
             activations,
             predicted,
             model.probe.groups,
-            model.activation_box,
+            model.box,
             workers=explanation_config.workers,
         ),
         index=pd.Index(drawn, name="instance"),

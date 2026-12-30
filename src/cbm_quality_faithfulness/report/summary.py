@@ -8,10 +8,15 @@ from pathlib import Path
 import pandas as pd
 from ccbm.cdf import plot_cdf
 
-from cbm_quality_faithfulness.architecture.cbm import ConceptBottleneckModel
-from cbm_quality_faithfulness.explanation.sizes import ALGORITHMS, SIZES_FILE
-from cbm_quality_faithfulness.runs.stage import EXPLAIN, RECORD_FILE, TRAIN
-from cbm_quality_faithfulness.training.score import SCORES_FILE
+from cbm_quality_faithfulness.explanation.sizes import ALGORITHMS
+from cbm_quality_faithfulness.models.cbm import ConceptBottleneckModel
+from cbm_quality_faithfulness.paths import (
+    EXPLAIN,
+    RECORD_FILE,
+    SCORES_FILE,
+    SIZES_FILE,
+    TRAIN,
+)
 
 
 def list_finished_runs(output_root: Path, stage: str) -> list[Path]:

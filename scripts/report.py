@@ -7,12 +7,12 @@ from pathlib import Path
 import hydra
 from omegaconf import DictConfig
 
+from cbm_quality_faithfulness.paths import REPORT
 from cbm_quality_faithfulness.report.summary import (
     plot_every_compactness_curve,
     summarize_every_explanation_size,
     summarize_every_score,
 )
-from cbm_quality_faithfulness.runs.stage import REPORT
 
 
 @hydra.main(version_base="1.3", config_path="../configs", config_name="config")

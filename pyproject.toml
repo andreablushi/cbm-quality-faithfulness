@@ -21,7 +21,7 @@ dependencies = [
 dev = [
     "ruff>=0.16.2",
 ]
-embed = [
+clip = [
     "open-clip-torch>=3.0",
     "pillow>=11.0",
     "torch>=2.14.0",

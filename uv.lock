@@ -61,14 +61,14 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
-dev = [
-    { name = "ruff" },
-]
-embed = [
+clip = [
     { name = "open-clip-torch" },
     { name = "pillow" },
     { name = "torch" },
     { name = "torchvision" },
+]
+dev = [
+    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -81,13 +81,13 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "ruff", specifier = ">=0.16.2" }]
-embed = [
+clip = [
     { name = "open-clip-torch", specifier = ">=3.0" },
     { name = "pillow", specifier = ">=11.0" },
     { name = "torch", specifier = ">=2.14.0", index = "https://download.pytorch.org/whl/cu126" },
     { name = "torchvision", specifier = ">=0.29.0", index = "https://download.pytorch.org/whl/cu126" },
 ]
+dev = [{ name = "ruff", specifier = ">=0.16.2" }]
 
 [[package]]
 name = "ccbm"

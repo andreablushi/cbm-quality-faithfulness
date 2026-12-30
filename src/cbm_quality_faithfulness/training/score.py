@@ -6,13 +6,8 @@ import numpy as np
 from ccbm.data import Data
 from ccbm.tables import concept_micro_f1, micro_f1
 
-from cbm_quality_faithfulness.architecture.cbm import (
-    ConceptBottleneckModel,
-    compute_concept_activations,
-)
-from cbm_quality_faithfulness.dataset.load import TEST_SPLIT
-
-SCORES_FILE = "scores.json"
+from cbm_quality_faithfulness.dataset import Split
+from cbm_quality_faithfulness.models.cbm import ConceptBottleneckModel
 
 
 def score_concept_bottleneck_model(
@@ -28,10 +23,8 @@ def score_concept_bottleneck_model(
     Returns:
         scores: `concept_f1` and `label_f1`, over the test images.
     """
-    in_test = data.split == TEST_SPLIT
-    activations = compute_concept_activations(
-        model.probe, features[in_test], model.activation
-    )
+    in_test = data.split == Split.test
+    activations = model.compute_activations(features[in_test])
     return {
         "concept_f1": concept_micro_f1(
             data.concept_labels[in_test],

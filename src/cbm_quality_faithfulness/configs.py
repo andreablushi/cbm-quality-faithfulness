@@ -3,17 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import StrEnum
 
 from hydra.core.config_store import ConfigStore
 from omegaconf import MISSING
-
-
-class Activation(StrEnum):
-    """The concept activations a linear layer reads."""
-
-    prob = "prob"
-    logit = "logit"
 
 
 @dataclass
@@ -30,8 +22,8 @@ class DatasetConfig:
 
 
 @dataclass
-class EmbeddingConfig:
-    """How the images become CLIP features.
+class ClipConfig:
+    """How CLIP turns the images into features.
 
     Attributes:
         encoder: The CLIP image encoder, as open_clip names it.
@@ -49,16 +41,29 @@ class EmbeddingConfig:
 
 
 @dataclass
+class TrainingConfig:
+    """How the model is fitted.
+
+    Attributes:
+        l2_strength: The strength of the L2 penalty on the linear layer.
+    """
+
+    l2_strength: float = MISSING
+
+
+@dataclass
 class ModelConfig:
     """Which concept bottleneck model is trained.
 
     Attributes:
         activation: The concept activations the linear layer reads.
-        l2_strength: The strength of the L2 penalty on the linear layer.
+        training: How the model is fitted.
+        clip: How its images become features.
     """
 
-    activation: Activation = MISSING
-    l2_strength: float = MISSING
+    activation: str = MISSING
+    training: TrainingConfig = field(default_factory=TrainingConfig)
+    clip: ClipConfig = field(default_factory=ClipConfig)
 
 
 @dataclass
@@ -84,16 +89,16 @@ class Config:
 
     Attributes:
         dataset: Which dataset is read.
-        embedding: How the images become features.
         model: Which model is trained.
         explanation: Which test instances are explained.
+        run_name: What the run's folder is called in every stage.
         output_root: Where every stage writes its runs.
     """
 
     dataset: DatasetConfig = field(default_factory=DatasetConfig)
-    embedding: EmbeddingConfig = field(default_factory=EmbeddingConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
     explanation: ExplanationConfig = field(default_factory=ExplanationConfig)
+    run_name: str = MISSING
     output_root: str = MISSING
 
 

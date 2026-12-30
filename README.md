@@ -11,18 +11,18 @@ The dataset loaders, the CBM training and the explanation algorithms come from [
 ## Setup
 
 ```bash
-uv sync                                 # add --group embed to embed images, which installs torch
+uv sync                                 # add --group clip to encode images, which installs torch
 git config core.hooksPath .githooks     # ruff runs before a push
 ```
 
-Extract [CUB-200-2011](https://data.caltech.edu/records/65de6-vp158) into `data/CUB_200_2011/`.
+Extract [CUB-200-2011](https://data.caltech.edu/records/65de6-vp158) into `data/CUB_200_2011/`. `configs/dataset/` also has CelebA, Derm7pt and WBCAtt, picked with `dataset=celeba` and so on, which have not been run yet.
 
 `uv.lock` pins the version of ccbm. Move to its latest one with `uv lock --upgrade-package ccbm`.
 
 ## Run
 
 ```bash
-uv run --group embed python scripts/embed.py            # images to CLIP features, once per dataset
+uv run --group clip python scripts/train.py --clip-only # images to CLIP features, once per dataset
 uv run python scripts/train.py model.activation=prob    # concept probe and linear layer, with their F1
 uv run python scripts/explain.py model.activation=prob  # explanation sizes of TopK, EA+ and EA
 uv run python scripts/report.py                         # tables and curves of every finished run
@@ -30,13 +30,17 @@ uv run python scripts/report.py                         # tables and curves of e
 
 `model.activation=logit` runs the other model, and any key in `configs/` can be overridden the same way.
 
-Each run is kept in `outputs/<stage>/<model>/` with its config, its command and the commit it ran on. A finished run is never repeated: delete its folder to run it again. The report is in `outputs/report/`.
+Each run is kept in `outputs/<stage>/<run_name>/` with its config, its command and the commit it ran on. A finished run is never repeated: delete its folder to run it again. The report is in `outputs/report/`.
 
 ## Run on Leonardo
 
 ```bash
 cp .env.example .env    # then fill it in
-scripts/leonardo/submit.sh setup embed model
+scripts/slurm/utils/submit.sh setup
+scripts/slurm/utils/submit.sh train --clip-only
+scripts/slurm/utils/submit.sh train model.activation=prob
+scripts/slurm/utils/submit.sh explain model.activation=prob
+scripts/slurm/utils/submit.sh report
 ```
 
-The jobs run one after the other. `setup` builds the environment and downloads the data into `$WORK`, `embed` uses one GPU, and `model` trains, explains and reports on the free serial partition. Logs are in `logs/`.
+Submit each job once the one before it has finished. `setup` builds the environment and downloads the data into `$WORK`, `--clip-only` uses one GPU, and the rest runs on the free serial partition. Logs are in `logs/`.

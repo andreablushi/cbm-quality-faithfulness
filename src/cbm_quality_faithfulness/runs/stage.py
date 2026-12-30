@@ -13,40 +13,8 @@ from pathlib import Path
 
 from omegaconf import OmegaConf
 
-from cbm_quality_faithfulness.configs.schema import Config
-
-EMBED = "embed"
-TRAIN = "train"
-EXPLAIN = "explain"
-REPORT = "report"
-
-RECORD_FILE = "run.json"
-
-
-def embed_run_directory(config: Config) -> Path:
-    """Return where the features of the config's dataset are kept.
-
-    Args:
-        config: The run's config.
-
-    Returns:
-        directory: The folder, there only once the run finished.
-    """
-    return Path(config.output_root) / EMBED / config.dataset.name
-
-
-def model_run_directory(config: Config, stage: str) -> Path:
-    """Return where one stage keeps its run of the config's model.
-
-    Args:
-        config: The run's config.
-        stage: The stage, `TRAIN` or `EXPLAIN`.
-
-    Returns:
-        directory: The folder, there only once the run finished.
-    """
-    variant = f"{config.dataset.name}-{config.model.activation}-dense"
-    return Path(config.output_root) / stage / variant
+from cbm_quality_faithfulness.configs import Config
+from cbm_quality_faithfulness.paths import RECORD_FILE
 
 
 def read_git_output(*arguments: str) -> str:
