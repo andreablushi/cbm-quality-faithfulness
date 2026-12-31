@@ -1,5 +1,5 @@
 #!/bin/bash
-# Submits one job from a login node: submit.sh <setup|train|evaluate|report> [flags] [key=value ...]
+# Submits JOBS successive jobs (default 1) of a stage: submit.sh <setup|train|infer|explain|evaluate|pipeline|report> [flags] [key=value ...]
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 set -a
@@ -13,4 +13,6 @@ elif [[ " $* " == *" --clip-only "* ]]; then
 else
     job=(scripts/slurm/stage.sbatch "$@")
 fi
-sbatch --job-name="cbm-$1" "${job[@]}"
+for ((number = 0; number < ${JOBS:-1}; number++)); do
+    sbatch --job-name="cbm-$1" --dependency=singleton "${job[@]}"
+done

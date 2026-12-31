@@ -1,4 +1,4 @@
-"""Train one concept bottleneck model on a dataset's CLIP features."""
+"""Train one concept bottleneck model, or a grid of them, on CLIP features."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def main(composed: DictConfig) -> None:
         return
     init_single_threaded_worker()
     features = np.load(features_file)
-    model = train(data, features, config.model)
+    model = train(data, features, config.model, config.corruption)
     directory.mkdir(parents=True, exist_ok=True)
     OmegaConf.save(config, directory / CONFIG_FILE)
     model.save(directory)

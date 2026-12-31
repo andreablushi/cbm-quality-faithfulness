@@ -1,0 +1,8 @@
+# How wrong values are drawn, per_image for each image on its own or per_class for all images of a class at once.
+method: per_image
+
+# Probability that a concept group of the training labels gets a wrong value, 0 for clean labels.
+rate: 0.0
+
+# Seed that draws the wrong values.
+seed: 0

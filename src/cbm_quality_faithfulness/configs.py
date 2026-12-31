@@ -67,6 +67,21 @@ class ModelConfig:
 
 
 @dataclass
+class CorruptionConfig:
+    """How the concept labels a model is trained on are corrupted.
+
+    Attributes:
+        method: How wrong values are drawn, `per_image` or `per_class`.
+        rate: The probability that a concept group gets a wrong value.
+        seed: The seed that draws them.
+    """
+
+    method: str = MISSING
+    rate: float = MISSING
+    seed: int = MISSING
+
+
+@dataclass
 class ExplainerConfig:
     """Which algorithm explains the predictions.
 
@@ -82,16 +97,29 @@ class ExplainerConfig:
 
 
 @dataclass
+class ExplanationConfig:
+    """Which predictions of a trained model are explained.
+
+    Attributes:
+        instances: How many test instances are explained.
+        seed: The seed that draws them.
+        workers: How many processes explain them.
+    """
+
+    instances: int = MISSING
+    seed: int = MISSING
+    workers: int = MISSING
+
+
+@dataclass
 class EvaluationConfig:
     """How a trained model is evaluated.
 
     Attributes:
-        instances: How many test instances are explained.
-        seed: The seed that draws them and grows the forests of the metrics.
-        workers: How many processes explain them and compute the metrics.
+        seed: The seed that grows the forests of the metrics.
+        workers: How many processes compute the metrics.
     """
 
-    instances: int = MISSING
     seed: int = MISSING
     workers: int = MISSING
 
@@ -103,7 +131,9 @@ class Config:
     Attributes:
         dataset: Which dataset is read.
         model: Which model is trained.
+        corruption: How the concept labels it is trained on are corrupted.
         explainer: Which algorithm explains it.
+        explanation: Which of its predictions are explained.
         evaluation: How it is evaluated.
         run_name: What the run's folder is called in every stage.
         output_root: Where every stage writes its runs.
@@ -111,7 +141,9 @@ class Config:
 
     dataset: DatasetConfig = field(default_factory=DatasetConfig)
     model: ModelConfig = field(default_factory=ModelConfig)
+    corruption: CorruptionConfig = field(default_factory=CorruptionConfig)
     explainer: ExplainerConfig = field(default_factory=ExplainerConfig)
+    explanation: ExplanationConfig = field(default_factory=ExplanationConfig)
     evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
     run_name: str = MISSING
     output_root: str = MISSING

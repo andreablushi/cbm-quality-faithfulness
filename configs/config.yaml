@@ -4,13 +4,16 @@ defaults:
   - dataset: cub
   - model: cbm
   - explainer: ea_plus
+  - corruption@corruption
+  - explanation@explanation
   - evaluation@evaluation
+  - experiment: null
   - override /hydra/job_logging: none
   - override /hydra/hydra_logging: none
   - _self_
 
 # Folder of the run in every stage, naming each parameter under study.
-run_name: ${dataset.name}-${model.activation}-l2_${model.training.l2_strength}
+run_name: ${dataset.name}-${model.activation}-l2_${model.training.l2_strength}-${corruption.method}_${corruption.rate}-seed_${corruption.seed}
 
 # Where every stage writes its runs.
 output_root: outputs

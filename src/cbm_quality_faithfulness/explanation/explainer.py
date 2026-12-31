@@ -6,13 +6,13 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
 import numpy as np
-import pandas as pd
 from ccbm.cdf import sample_idx
 from ccbm.experiments import minimal_heuristic_k, seed_orders
 from ccbm.oracle import shrink
 from ccbm.parallel import init_single_threaded_worker
 
-from cbm_quality_faithfulness.configs import EvaluationConfig, ExplainerConfig
+from cbm_quality_faithfulness.configs import ExplainerConfig, ExplanationConfig
+from cbm_quality_faithfulness.explanation.artifacts import Explanations
 from cbm_quality_faithfulness.models.cbm import ConceptBottleneckModel
 
 
@@ -59,40 +59,41 @@ class Explainer:
             explanations = [shrink(concepts, *problem) for concepts in explanations]
         return sorted(int(concept) for concept in min(explanations, key=len))
 
-    def extract(
+    def extract_explanations(
         self,
         model: ConceptBottleneckModel,
         activations: np.ndarray,
-        evaluation_config: EvaluationConfig,
-    ) -> pd.DataFrame:
+        groups: list[np.ndarray],
+        explanation_config: ExplanationConfig,
+    ) -> Explanations:
         """Return the explanations of the predictions on drawn test images.
 
         Args:
             model: The explained model.
             activations: The concept activations of the test images.
-            evaluation_config: Which images are explained.
+            groups: The mutually exclusive concepts of the dataset.
+            explanation_config: Which images are explained.
 
         Returns:
-            explanations: One row per image: its class, the size and the concepts.
+            explanations: The concepts that guarantee each prediction.
         """
         drawn = sample_idx(
-            len(activations), evaluation_config.instances, evaluation_config.seed
+            len(activations), explanation_config.instances, explanation_config.seed
         )
         activations = activations[drawn]
         predicted = model.predict_classes(activations)
         with ProcessPoolExecutor(
-            evaluation_config.workers, initializer=init_single_threaded_worker
+            explanation_config.workers, initializer=init_single_threaded_worker
         ) as executor:
-            explanations = list(
+            concepts = list(
                 executor.map(
                     partial(self.explain, model), activations, predicted, chunksize=8
                 )
             )
-        return pd.DataFrame(
-            {
-                "predicted": predicted,
-                "size": [len(concepts) for concepts in explanations],
-                "concepts": [" ".join(map(str, concepts)) for concepts in explanations],
-            },
-            index=pd.Index(drawn, name="instance"),
+        return Explanations(
+            instances=drawn.tolist(),
+            predicted=predicted.tolist(),
+            concepts=concepts,
+            concept_count=model.probe.k,
+            groups=[group.tolist() for group in groups],
         )
