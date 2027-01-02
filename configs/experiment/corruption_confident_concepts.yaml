@@ -1,5 +1,5 @@
 # @package _global_
-# The models of corruption_concept_labels.yaml with a lower penalty on the concepts, so more confident ones.
+# The models of corruption_concept_labels_cub.yaml with a lower penalty on the concepts, so more confident ones.
 defaults:
   # Model, as a file of configs/model.
   - /model: cbm

@@ -1,0 +1,19 @@
+# @package _global_
+# The models of corruption_concept_labels_cub.yaml on CelebA, whose concepts are all a yes or no.
+defaults:
+  # Model, as a file of configs/model.
+  - /model: cbm
+
+dataset:
+  # Dataset, as ccbm names it.
+  name: celeba
+  # Folder the dataset was extracted to.
+  root: ${oc.env:CBM_DATA_ROOT,data}/CelebA
+
+hydra:
+  # One run for each rate.
+  mode: MULTIRUN
+  sweeper:
+    params:
+      # Clean labels first, then higher rates, a yes or no concept being random at 0.5 and mostly reversed above.
+      corruption_rate: 0.0,0.2,0.4,0.6,0.8

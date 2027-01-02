@@ -42,7 +42,7 @@ def list_comparable_runs(scores: pd.DataFrame) -> dict[str, pd.DataFrame]:
 def correlate_quality_with_compactness(
     comparable: dict[str, pd.DataFrame],
 ) -> pd.DataFrame:
-    """Return how each quality, and the confidence, goes with each outcome.
+    """Return how each quality, and the confidence, goes with each outcome that varies.
 
     Args:
         comparable: The comparable runs, by name.
@@ -52,7 +52,8 @@ def correlate_quality_with_compactness(
     """
     rows = []
     for name, runs in comparable.items():
-        for outcome, quality in product(OUTCOMES, QUALITIES | CONFIDENCE):
+        outcomes = [outcome for outcome in OUTCOMES if runs[outcome].nunique() > 1]
+        for outcome, quality in product(outcomes, QUALITIES | CONFIDENCE):
             spearman = pearsonr(
                 runs[quality].rank(),
                 runs[outcome].rank(),

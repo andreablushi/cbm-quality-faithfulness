@@ -28,8 +28,14 @@ def plot_confidence_scatters(
     confidences = correlations[correlations["quality"].isin(CONFIDENCE)]
     for name, rows in confidences.groupby("name"):
         runs = comparable[name]
-        figure, panels = plt.subplots(1, 2, figsize=(7, 3.4), layout="constrained")
-        for axes, row in zip(panels, rows.itertuples()):
+        figure, panels = plt.subplots(
+            1,
+            len(rows),
+            figsize=(3.5 * len(rows), 3.4),
+            squeeze=False,
+            layout="constrained",
+        )
+        for axes, row in zip(panels.flat, rows.itertuples()):
             draw_labelled_scatter(axes, runs, row, CONFIDENCE[row.quality])
             axes.set_ylabel(OUTCOMES[row.outcome])
         figure.savefig(directory / f"confidence_vs_compactness_{name}.pdf")

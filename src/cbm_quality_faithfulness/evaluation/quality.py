@@ -120,7 +120,7 @@ def measure_concept_f1(predictions: Predictions) -> float:
 
 
 def measure_concept_confidence(predictions: Predictions) -> float:
-    """Return how sure the model is of the value it gives to a concept group.
+    """Return how sure the model is of its concepts, a group or a yes or no each.
 
     Args:
         predictions: What the model says of the images.
@@ -128,11 +128,17 @@ def measure_concept_confidence(predictions: Predictions) -> float:
     Returns:
         confidence: The mean probability of the likeliest value, 1 at most.
     """
+    probabilities = predictions.concept_probabilities
+    grouped = [concept for group in predictions.groups for concept in group]
+    ungrouped = np.delete(probabilities, grouped, axis=1)
     return np.mean(
         [
-            predictions.concept_probabilities[:, group].max(axis=1).mean()
-            for group in predictions.groups
-            if len(group) > 1
+            *(
+                probabilities[:, group].max(axis=1).mean()
+                for group in predictions.groups
+                if len(group) > 1
+            ),
+            *np.maximum(ungrouped, 1 - ungrouped).mean(axis=0),
         ]
     )
 
