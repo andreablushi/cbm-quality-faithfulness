@@ -1,5 +1,0 @@
-# Dataset, as ccbm names it.
-name: cub
-
-# Folder the dataset was extracted to.
-root: ${oc.env:CBM_DATA_ROOT,data}/CUB_200_2011

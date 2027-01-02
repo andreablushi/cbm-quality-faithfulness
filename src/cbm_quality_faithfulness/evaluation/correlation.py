@@ -30,11 +30,11 @@ def list_comparable_runs(scores: pd.DataFrame) -> dict[str, pd.DataFrame]:
         scores: The quality and compactness of every run.
 
     Returns:
-        comparable: The runs of each setting and explainer, by name.
+        comparable: The runs of each setting, by name.
     """
     return {
-        f"{setting}-{explainer}": runs
-        for (setting, explainer), runs in scores.groupby(["setting", "explainer"])
+        setting: runs
+        for setting, runs in scores.groupby("setting")
         if len(runs) >= MINIMUM_RUNS
     }
 

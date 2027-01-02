@@ -1,25 +1,8 @@
 # Concept activations the linear layer reads, prob or logit.
 activation: prob
 
-training:
-  # Strength of the L2 penalty on the dense linear layer.
-  l2_strength: 1.0
+# Strength of the L2 penalty on the dense linear layer.
+l2_strength: 1.0
 
-  # Strength of the L2 penalty on the concept probe, lower for more confident concepts.
-  probe_l2_strength: 1.0
-
-clip:
-  # CLIP image encoder, as open_clip names it.
-  encoder: ViT-L-14-quickgelu
-
-  # Weights of the encoder, as open_clip names them, null for random ones.
-  weights: openai
-
-  # Images encoded at once.
-  batch_size: 256
-
-  # Processes that read and preprocess images.
-  workers: 8
-
-  # Device the encoder runs on.
-  device: cuda
+# Strength of the L2 penalty on the concept probe, lower for more confident concepts.
+probe_l2_strength: ???

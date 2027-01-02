@@ -5,7 +5,7 @@ from __future__ import annotations
 import hydra
 from omegaconf import DictConfig, OmegaConf
 
-from cbm_quality_faithfulness.explanation.explainer import Explainer
+from cbm_quality_faithfulness.explain import extract_explanations
 from cbm_quality_faithfulness.infer import Predictions
 from cbm_quality_faithfulness.models.cbm import ConceptBottleneckModel
 from cbm_quality_faithfulness.paths import (
@@ -26,16 +26,18 @@ def main(composed: DictConfig) -> None:
         composed: The config Hydra composed.
     """
     config = OmegaConf.to_object(composed)
-    directory = run_directory(config, EXPLAIN) / config.explainer.name
+    directory = run_directory(config, EXPLAIN)
     if (directory / EXPLANATIONS_FILE).exists():
         print(f"{directory} is finished: delete it to run again")
         return
     predictions = Predictions.load(run_directory(config, INFER))
-    explanations = Explainer(config.explainer).extract_explanations(
+    explanations = extract_explanations(
         ConceptBottleneckModel.load(run_directory(config, TRAIN)),
         predictions.activations,
         predictions.groups,
-        config.explanation,
+        config.explained_images,
+        config.seed,
+        config.workers,
     )
     directory.mkdir(parents=True, exist_ok=True)
     OmegaConf.save(config, directory / CONFIG_FILE)

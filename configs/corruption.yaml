@@ -1,5 +1,0 @@
-# Probability that a concept group of a training image gets a wrong value, 0 for clean labels.
-rate: 0.0
-
-# Seed that draws the wrong values.
-seed: 0

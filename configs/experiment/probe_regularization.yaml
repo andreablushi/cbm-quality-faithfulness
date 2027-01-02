@@ -1,40 +1,17 @@
 # @package _global_
-# One model whose concept probe is less and less regularized, every parameter that affects the results stated.
+# One model whose concept probe is less and less regularized.
 defaults:
-  # Dataset, as a file of configs/dataset.
-  - override /dataset: cub
   # Model, as a file of configs/model.
-  - override /model: cbm
-  # Algorithm that explains the predictions, as a file of configs/explainer.
-  - override /explainer: ea_plus
+  - /model: cbm
 
-model:
-  # Concept activations the linear layer reads.
-  activation: prob
-  training:
-    # Strength of the L2 penalty on the dense linear layer.
-    l2_strength: 1.0
-  clip:
-    # CLIP image encoder.
-    encoder: ViT-L-14-quickgelu
-    # Weights of the encoder.
-    weights: openai
+dataset:
+  # Dataset, as ccbm names it.
+  name: cub
+  # Folder the dataset was extracted to.
+  root: ${oc.env:CBM_DATA_ROOT,data}/CUB_200_2011
 
-corruption:
-  # Clean labels.
-  rate: 0.0
-  # Seed that draws the wrong values.
-  seed: 0
-
-explanation:
-  # Test instances explained.
-  instances: 1000
-  # Seed that draws the explained instances.
-  seed: 0
-
-evaluation:
-  # Seed that splits the images and grows the trees of the metrics.
-  seed: 0
+# Clean labels.
+corruption_rate: 0.0
 
 hydra:
   # One run for each strength.
@@ -42,4 +19,4 @@ hydra:
   sweeper:
     params:
       # The default strength first, then lower ones for more confident concepts.
-      model.training.probe_l2_strength: 1.0,0.1,0.01,0.001
+      model.probe_l2_strength: 1.0,0.1,0.01,0.001

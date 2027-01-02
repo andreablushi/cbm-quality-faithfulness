@@ -38,21 +38,20 @@ def load_scores(experiment: Path) -> pd.DataFrame:
         experiment: The folder of the experiment.
 
     Returns:
-        scores: One row per model and explainer, one column per metric.
+        scores: One row per model, one column per metric.
     """
     rows = []
-    for file in sorted((experiment / EVALUATE).glob(f"*/*/{COMPACTNESS_FILE}")):
-        model = file.parent.parent
-        config = OmegaConf.load(model / CONFIG_FILE)
-        training = config.model.training
+    for file in sorted((experiment / EVALUATE).glob(f"*/{COMPACTNESS_FILE}")):
+        config = OmegaConf.load(file.with_name(CONFIG_FILE))
+        model = config.model
         rows.append(
             {
-                "setting": f"{config.dataset.name}-{config.model.activation}"
-                f"-l2_{training.l2_strength}-probe_l2_{training.probe_l2_strength}",
-                "explainer": file.parent.name,
-                "probe_l2_strength": training.probe_l2_strength,
-                **config.corruption,
-                **json.loads((model / QUALITY_FILE).read_text()),
+                "setting": f"{config.dataset.name}-{model.activation}"
+                f"-l2_{model.l2_strength}-probe_l2_{model.probe_l2_strength}",
+                "probe_l2_strength": model.probe_l2_strength,
+                "corruption_rate": config.corruption_rate,
+                "seed": config.seed,
+                **json.loads(file.with_name(QUALITY_FILE).read_text()),
                 **json.loads(file.read_text()),
             }
         )

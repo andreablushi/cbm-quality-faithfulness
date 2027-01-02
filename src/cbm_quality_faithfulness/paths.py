@@ -31,8 +31,7 @@ def features_directory(config: Config) -> Path:
     Returns:
         directory: The folder, there only once every image is encoded.
     """
-    clip = config.model.clip
-    name = f"{config.dataset.name}-{clip.encoder}-{clip.weights}"
+    name = f"{config.dataset.name}-{config.clip.encoder}-{config.clip.weights}"
     return Path(config.output_root) / FEATURES / name
 
 

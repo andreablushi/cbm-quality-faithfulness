@@ -14,7 +14,7 @@ else
     job=(scripts/slurm/stage.sbatch "$@")
 fi
 runs=("")
-if [[ $* =~ experiment=([^ ]+) ]]; then
+if [[ " $* " != *" --clip-only "* && $* =~ experiment=([^ ]+) ]]; then
     while IFS=": " read -r key values; do
         grid=()
         for run in "${runs[@]}"; do

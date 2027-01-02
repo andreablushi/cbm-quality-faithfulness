@@ -1,8 +1,0 @@
-# Name the paper gives the algorithm.
-name: TopK-Wei
-
-# Concept rankings an explanation grows from, the smallest result kept, none to start from every concept.
-rankings: [weight]
-
-# Whether concepts the prediction does not need are then removed.
-shrink: false

@@ -12,12 +12,15 @@ from cbm_quality_faithfulness.configs import ClipConfig
 
 
 @torch.inference_mode()
-def encode_images(paths: list[str], clip_config: ClipConfig) -> np.ndarray:
+def encode_images(
+    paths: list[str], clip_config: ClipConfig, workers: int
+) -> np.ndarray:
     """Return the CLIP features of every image, each of unit length.
 
     Args:
         paths: The image files.
         clip_config: The encoder and how images are fed to it.
+        workers: How many processes read images.
 
     Returns:
         features: One row per image, in the order of the paths.
@@ -29,7 +32,7 @@ def encode_images(paths: list[str], clip_config: ClipConfig) -> np.ndarray:
     loader = DataLoader(
         paths,
         batch_size=clip_config.batch_size,
-        num_workers=clip_config.workers,
+        num_workers=workers,
         collate_fn=lambda batch: torch.stack(
             [preprocess(Image.open(path).convert("RGB")) for path in batch]
         ),

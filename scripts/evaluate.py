@@ -8,7 +8,7 @@ import hydra
 from omegaconf import DictConfig, OmegaConf
 
 from cbm_quality_faithfulness.evaluation.score import score_compactness, score_quality
-from cbm_quality_faithfulness.explanation.artifacts import Explanations
+from cbm_quality_faithfulness.explain import Explanations
 from cbm_quality_faithfulness.infer import Predictions
 from cbm_quality_faithfulness.paths import (
     COMPACTNESS_FILE,
@@ -29,21 +29,22 @@ def main(composed: DictConfig) -> None:
         composed: The config Hydra composed.
     """
     config = OmegaConf.to_object(composed)
-    explainer = config.explainer.name
-    explanations = Explanations.load(run_directory(config, EXPLAIN) / explainer)
+    explanations = Explanations.load(run_directory(config, EXPLAIN))
     directory = run_directory(config, EVALUATE)
-    (directory / explainer).mkdir(parents=True, exist_ok=True)
+    directory.mkdir(parents=True, exist_ok=True)
     if (directory / QUALITY_FILE).exists():
         print(f"{directory / QUALITY_FILE} is finished: delete it to score it again")
     else:
         predictions = Predictions.load(run_directory(config, INFER))
-        quality = json.dumps(score_quality(predictions, config.evaluation), indent=2)
+        quality = json.dumps(
+            score_quality(predictions, config.seed, config.workers), indent=2
+        )
         OmegaConf.save(config, directory / CONFIG_FILE)
         (directory / QUALITY_FILE).write_text(quality + "\n")
         print(f"{directory}: {quality}")
     compactness = json.dumps(score_compactness(explanations), indent=2)
-    (directory / explainer / COMPACTNESS_FILE).write_text(compactness + "\n")
-    print(f"{directory / explainer}: {compactness}")
+    (directory / COMPACTNESS_FILE).write_text(compactness + "\n")
+    print(f"{directory}: {compactness}")
 
 
 if __name__ == "__main__":

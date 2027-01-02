@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from cbm_quality_faithfulness.explanation.artifacts import Explanations
+from cbm_quality_faithfulness.explain import Explanations
 
 
 def measure_mean_explanation_size(explanations: Explanations) -> float:

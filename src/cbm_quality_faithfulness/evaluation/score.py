@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from joblib import parallel_config
 
-from cbm_quality_faithfulness.configs import EvaluationConfig
 from cbm_quality_faithfulness.evaluation.compactness import (
     measure_concept_share,
     measure_explanation_size_deviation,
@@ -20,24 +19,24 @@ from cbm_quality_faithfulness.evaluation.quality import (
     measure_label_f1,
     measure_leakage,
 )
-from cbm_quality_faithfulness.explanation.artifacts import Explanations
+from cbm_quality_faithfulness.explain import Explanations
 from cbm_quality_faithfulness.infer import Predictions
 
 
 def score_quality(
-    predictions: Predictions, evaluation_config: EvaluationConfig
+    predictions: Predictions, seed: int, workers: int
 ) -> dict[str, float]:
     """Return how good the concepts and the classes of a model are.
 
     Args:
         predictions: What the model says of the images.
-        evaluation_config: How the model is evaluated.
+        seed: The seed that splits the images and grows the trees of the metrics.
+        workers: How many processes compute the metrics.
 
     Returns:
         scores: One value per metric.
     """
-    seed = evaluation_config.seed
-    with parallel_config(n_jobs=evaluation_config.workers):
+    with parallel_config(n_jobs=workers):
         return {
             "concept_f1": measure_concept_f1(predictions),
             "concept_confidence": measure_concept_confidence(predictions),
@@ -53,7 +52,7 @@ def score_compactness(explanations: Explanations) -> dict[str, float]:
     """Return how compact the explanations of a model are.
 
     Args:
-        explanations: The explanations of the model by one explainer.
+        explanations: The explanations of the model.
 
     Returns:
         scores: One value per metric.

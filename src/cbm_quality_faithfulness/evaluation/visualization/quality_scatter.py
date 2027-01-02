@@ -29,7 +29,9 @@ def plot_quality_scatters(
         )
         for axes, row in zip(panels.flat, rows.itertuples()):
             axes.scatter(runs[row.quality], runs[outcome], s=22, color="black")
-            for rate, x, y in zip(runs["rate"], runs[row.quality], runs[outcome]):
+            for rate, x, y in zip(
+                runs["corruption_rate"], runs[row.quality], runs[outcome]
+            ):
                 axes.annotate(
                     f"{rate:g}",
                     (x, y),

@@ -1,5 +1,0 @@
-# Dataset, as ccbm names it.
-name: derm7pt
-
-# Folder the dataset was extracted to.
-root: ${oc.env:CBM_DATA_ROOT,data}/Derm7pt

@@ -1,5 +1,0 @@
-# Dataset, as ccbm names it.
-name: wbcatt
-
-# Folder the dataset was extracted to.
-root: ${oc.env:CBM_DATA_ROOT,data}/WBCAtt

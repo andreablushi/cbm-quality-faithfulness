@@ -39,7 +39,7 @@ def main(composed: DictConfig) -> None:
     if not features_file.exists():
         from cbm_quality_faithfulness.models.clip import encode_images
 
-        features = encode_images(data.image_paths, config.model.clip)
+        features = encode_images(data.image_paths, config.clip, config.workers)
         features_file.parent.mkdir(parents=True, exist_ok=True)
         np.save(features_file, features)
     if flags.clip_only:
@@ -47,7 +47,7 @@ def main(composed: DictConfig) -> None:
         return
     init_single_threaded_worker()
     features = np.load(features_file)
-    model = train(data, features, config.model, config.corruption)
+    model = train(data, features, config.model, config.corruption_rate, config.seed)
     directory.mkdir(parents=True, exist_ok=True)
     OmegaConf.save(config, directory / CONFIG_FILE)
     model.save(directory)

@@ -33,8 +33,8 @@ class ConceptBottleneckModel:
             model_config: Which model is built.
         """
         self.activation = model_config.activation
-        self.l2_strength = model_config.training.l2_strength
-        self.probe_l2_strength = model_config.training.probe_l2_strength
+        self.l2_strength = model_config.l2_strength
+        self.probe_l2_strength = model_config.probe_l2_strength
         self.read_activations, self.low, self.high = {
             "prob": (ConceptProbe.logits, 0.0, 1.0),
             "logit": (ConceptProbe.raw_activations, -np.inf, np.inf),

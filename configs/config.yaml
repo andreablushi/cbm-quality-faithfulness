@@ -1,25 +1,54 @@
-# The sections every stage reads, a dataset, a model and an explainer picked by name.
+# Every setting of a run: the fixed ones have their value here, the empty ones get it from an experiment.
 defaults:
   - schema
-  - dataset: cub
-  - model: cbm
-  - explainer: ea_plus
-  - corruption@corruption
-  - explanation@explanation
-  - evaluation@evaluation
-  - experiment: single
+  - _self_
+  - experiment: null
   - override /hydra/job_logging: none
   - override /hydra/hydra_logging: none
-  - _self_
+
+dataset:
+  # Dataset, as ccbm names it: cub, celeba, derm7pt or wbcatt.
+  name: ???
+
+  # Folder the dataset was extracted to.
+  root: ???
+
+# Model, as a file of configs/model.
+model: ???
+
+# Probability that a concept group of a training image gets a wrong value, 0 for clean labels.
+corruption_rate: ???
+
+# Test images explained.
+explained_images: 1000
+
+# Seed of every random draw: the wrong labels, the explained images and the metrics.
+seed: 0
+
+# Processes that read images, explain them and compute metrics.
+workers: 8
+
+clip:
+  # CLIP image encoder, as open_clip names it.
+  encoder: ViT-L-14-quickgelu
+
+  # Weights of the encoder, as open_clip names them, null for random ones.
+  weights: openai
+
+  # Images encoded at once.
+  batch_size: 256
+
+  # Device the encoder runs on.
+  device: cuda
+
+# Where every stage writes its runs.
+output_root: outputs
 
 # Folder of the run's experiment, the name of its file in configs/experiment.
 experiment_name: ${hydra:runtime.choices.experiment}
 
 # Folder of the run in every stage, naming each parameter under study.
-run_name: ${dataset.name}-${model.activation}-l2_${model.training.l2_strength}-probe_l2_${model.training.probe_l2_strength}-corruption_${corruption.rate}-seed_${corruption.seed}
-
-# Where every stage writes its runs.
-output_root: outputs
+run_name: ${dataset.name}-${model.activation}-l2_${model.l2_strength}-probe_l2_${model.probe_l2_strength}-corruption_${corruption_rate}-seed_${seed}
 
 # No output folder, saved config or log file from Hydra, a sweep's runs included.
 hydra:
