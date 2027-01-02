@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import pickle
+from functools import partial
 from pathlib import Path
 from typing import Self
+from unittest.mock import patch
 
 import numpy as np
 from ccbm.model import ConceptProbe, fit_concept_probe, fit_inference_layer
+from sklearn.linear_model import LogisticRegression
 
 from cbm_quality_faithfulness.configs import ModelConfig
 from cbm_quality_faithfulness.paths import MODEL_FILE
@@ -31,6 +34,7 @@ class ConceptBottleneckModel:
         """
         self.activation = model_config.activation
         self.l2_strength = model_config.training.l2_strength
+        self.probe_l2_strength = model_config.training.probe_l2_strength
         self.read_activations, self.low, self.high = {
             "prob": (ConceptProbe.logits, 0.0, 1.0),
             "logit": (ConceptProbe.raw_activations, -np.inf, np.inf),
@@ -51,11 +55,13 @@ class ConceptBottleneckModel:
             labels: Their classes.
             groups: The mutually exclusive concepts, which only probabilities follow.
         """
-        self.probe = fit_concept_probe(
-            features,
-            concept_labels,
-            groups=groups if self.activation == "prob" else [],
-        )
+        classifier = partial(LogisticRegression, alpha=self.probe_l2_strength)
+        with patch("ccbm.model.LogisticRegression", classifier):
+            self.probe = fit_concept_probe(
+                features,
+                concept_labels,
+                groups=groups if self.activation == "prob" else [],
+            )
         self.weights, self.bias = fit_inference_layer(
             self.compute_activations(features), labels, lam=self.l2_strength
         )

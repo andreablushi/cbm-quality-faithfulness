@@ -27,7 +27,7 @@ uv run python scripts/train.py                          # concept probe and line
 uv run python scripts/infer.py                          # its concept activations and classes
 uv run python scripts/explain.py                        # EA+ explanations of its classes
 uv run python scripts/evaluate.py                       # scores of the model and its explanations
-uv run python scripts/report.py                         # tables and figures of every finished run
+uv run python scripts/report.py                         # tables and figures of each experiment
 ```
 
 `scripts/pipeline.py` runs train, infer, explain and evaluate in order, each reading what the ones before saved. Every script takes the same settings, and any key in `configs/` can be overridden:
@@ -35,17 +35,19 @@ uv run python scripts/report.py                         # tables and figures of 
 ```bash
 uv run python scripts/pipeline.py                                          # the clean model
 uv run python scripts/pipeline.py corruption.rate=0.2 corruption.seed=1    # one corrupted model
-uv run python scripts/pipeline.py experiment=corruption_per_image          # the clean model and four corrupted ones
-uv run python scripts/pipeline.py experiment=corruption_per_class          # the same four rates, with errors shared by each class
+uv run python scripts/pipeline.py experiment=corruption_concept_labels     # the clean model and four corrupted ones
+uv run python scripts/pipeline.py experiment=probe_regularization          # the clean model with a less and less regularized concept probe
 ```
 
 Each file in `configs/experiment/` states every parameter that affects the results of its runs, so a changed default never alters it.
 
 `model.activation=logit` runs the other model, and `explainer=ea` and the others in `configs/explainer/` explain it with another algorithm.
 
-Corruption gives a wrong value to a share of the concept groups in the training labels, and flips concepts that have no group. `corruption.method=per_image` draws the errors for each image, `per_class` once for all images of a class. Quality is always scored against the clean labels.
+Corruption gives a wrong value to a share of the concept groups in the training labels, drawn for each image on its own, and flips concepts that have no group. A lower `model.training.probe_l2_strength` makes the concept probe more confident. Quality is always scored against the clean labels.
 
-Each run is kept in `outputs/<stage>/<run_name>/` with its config, explanations and their scores with one folder per explainer. A finished run is never repeated: delete its folder to run it again. Only the scores of the explanations, which take no time, are written each time. The report is in `outputs/report/`. From four runs, clean ones included, it also correlates the quality of the models with the size of their explanations, for each corruption method.
+Leakage, disentanglement and impurity follow the code of [If Concept Bottlenecks are the Question, are Foundation Models the Answer?](https://arxiv.org/abs/2504.19774) (Debole et al., 2026), with its small bugs fixed. Concept confidence is the mean probability of the likeliest value of each concept group.
+
+Each run is kept in `outputs/<experiment>/<stage>/<run_name>/`, or under `outputs/single/` without an experiment, with its config, explanations and their scores with one folder per explainer. A finished run is never repeated: delete its folder to run it again. Only the scores of the explanations, which take no time, are written each time. The report of an experiment is in its `report/` folder. From four runs at different corruption rates, it correlates the quality of the models with the size of their explanations. With several probe penalties, it has a table of the confidence, quality and explanation size of each model.
 
 ## Run on Leonardo
 
@@ -53,8 +55,8 @@ Each run is kept in `outputs/<stage>/<run_name>/` with its config, explanations 
 cp .env.example .env    # then fill it in
 scripts/slurm/utils/submit.sh setup
 scripts/slurm/utils/submit.sh train --clip-only
-JOBS=3 scripts/slurm/utils/submit.sh pipeline experiment=corruption_per_image
+JOBS=2 scripts/slurm/utils/submit.sh pipeline experiment=corruption_concept_labels
 scripts/slurm/utils/submit.sh report
 ```
 
-Submit each job once the one before it has finished. `setup` builds the environment and downloads the data into `$WORK`, `--clip-only` uses one GPU, and the rest runs on the free serial partition. That partition stops a job after 4 hours, so `JOBS=3` queues three that run one after the other, each skipping the finished runs. Logs are in `logs/`.
+Submit each job once the one before it has finished. `setup` builds the environment and downloads the data into `$WORK`, `--clip-only` uses one GPU, and the rest runs on the free serial partition. An experiment is submitted as one job per model. The serial partition gives a user 8 cores in total, so the jobs run one after the other there. It also stops a job after 4 hours, so `JOBS=2` queues two per model, the second skipping the finished stages. `SBATCH_PARTITION=boost_usr_prod SBATCH_TIMELIMIT=08:00:00` before the command runs all models at once on paid hours. Logs are in `logs/`.

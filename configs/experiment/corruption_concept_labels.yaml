@@ -1,5 +1,5 @@
 # @package _global_
-# The models of corruption_per_image.yaml with errors shared by each class, every parameter that affects the results stated.
+# One model trained on clean and on more and more corrupted labels, every parameter that affects the results stated.
 defaults:
   # Dataset, as a file of configs/dataset.
   - override /dataset: cub
@@ -14,6 +14,8 @@ model:
   training:
     # Strength of the L2 penalty on the dense linear layer.
     l2_strength: 1.0
+    # Strength of the L2 penalty on the concept probe.
+    probe_l2_strength: 1.0
   clip:
     # CLIP image encoder.
     encoder: ViT-L-14-quickgelu
@@ -21,8 +23,6 @@ model:
     weights: openai
 
 corruption:
-  # Wrong values drawn once for all images of a class.
-  method: per_class
   # Seed that draws the wrong values.
   seed: 0
 
@@ -33,7 +33,7 @@ explanation:
   seed: 0
 
 evaluation:
-  # Seed that grows the forests of the metrics.
+  # Seed that splits the images and grows the trees of the metrics.
   seed: 0
 
 hydra:
@@ -41,5 +41,5 @@ hydra:
   mode: MULTIRUN
   sweeper:
     params:
-      # The corrupted rates of corruption_per_image.yaml, whose clean model is the same for both methods.
-      corruption.rate: 0.2,0.4,0.6,0.8
+      # Clean labels first, then rates high enough to lower the quality of the concepts.
+      corruption.rate: 0.0,0.2,0.4,0.6,0.8

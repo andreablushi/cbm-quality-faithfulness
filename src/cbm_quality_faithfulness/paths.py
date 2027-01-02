@@ -46,4 +46,4 @@ def run_directory(config: Config, stage: str) -> Path:
     Returns:
         directory: The folder, there only once the run finished.
     """
-    return Path(config.output_root) / stage / config.run_name
+    return Path(config.output_root) / config.experiment_name / stage / config.run_name

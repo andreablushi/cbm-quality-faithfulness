@@ -7,13 +7,16 @@ defaults:
   - corruption@corruption
   - explanation@explanation
   - evaluation@evaluation
-  - experiment: null
+  - experiment: single
   - override /hydra/job_logging: none
   - override /hydra/hydra_logging: none
   - _self_
 
+# Folder of the run's experiment, the name of its file in configs/experiment.
+experiment_name: ${hydra:runtime.choices.experiment}
+
 # Folder of the run in every stage, naming each parameter under study.
-run_name: ${dataset.name}-${model.activation}-l2_${model.training.l2_strength}-${corruption.method}_${corruption.rate}-seed_${corruption.seed}
+run_name: ${dataset.name}-${model.activation}-l2_${model.training.l2_strength}-probe_l2_${model.training.probe_l2_strength}-corruption_${corruption.rate}-seed_${corruption.seed}
 
 # Where every stage writes its runs.
 output_root: outputs

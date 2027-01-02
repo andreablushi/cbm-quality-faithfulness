@@ -1,5 +1,5 @@
 # @package _global_
-# One model trained on clean and on more and more corrupted labels, every parameter that affects the results stated.
+# One model whose concept probe is less and less regularized, every parameter that affects the results stated.
 defaults:
   # Dataset, as a file of configs/dataset.
   - override /dataset: cub
@@ -21,8 +21,8 @@ model:
     weights: openai
 
 corruption:
-  # Wrong values drawn for each image on its own.
-  method: per_image
+  # Clean labels.
+  rate: 0.0
   # Seed that draws the wrong values.
   seed: 0
 
@@ -33,13 +33,13 @@ explanation:
   seed: 0
 
 evaluation:
-  # Seed that grows the forests of the metrics.
+  # Seed that splits the images and grows the trees of the metrics.
   seed: 0
 
 hydra:
-  # One run for each rate.
+  # One run for each strength.
   mode: MULTIRUN
   sweeper:
     params:
-      # Clean labels first, then rates high enough to lower the quality of the concepts.
-      corruption.rate: 0.0,0.2,0.4,0.6,0.8
+      # The default strength first, then lower ones for more confident concepts.
+      model.training.probe_l2_strength: 1.0,0.1,0.01,0.001

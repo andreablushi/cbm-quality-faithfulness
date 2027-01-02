@@ -46,9 +46,11 @@ class TrainingConfig:
 
     Attributes:
         l2_strength: The strength of the L2 penalty on the linear layer.
+        probe_l2_strength: The strength of the L2 penalty on the concept probe.
     """
 
     l2_strength: float = MISSING
+    probe_l2_strength: float = MISSING
 
 
 @dataclass
@@ -71,12 +73,10 @@ class CorruptionConfig:
     """How the concept labels a model is trained on are corrupted.
 
     Attributes:
-        method: How wrong values are drawn, `per_image` or `per_class`.
         rate: The probability that a concept group gets a wrong value.
         seed: The seed that draws them.
     """
 
-    method: str = MISSING
     rate: float = MISSING
     seed: int = MISSING
 
@@ -116,7 +116,7 @@ class EvaluationConfig:
     """How a trained model is evaluated.
 
     Attributes:
-        seed: The seed that grows the forests of the metrics.
+        seed: The seed that splits the images and grows the trees of the metrics.
         workers: How many processes compute the metrics.
     """
 
@@ -135,6 +135,7 @@ class Config:
         explainer: Which algorithm explains it.
         explanation: Which of its predictions are explained.
         evaluation: How it is evaluated.
+        experiment_name: What the folder of the run's experiment is called.
         run_name: What the run's folder is called in every stage.
         output_root: Where every stage writes its runs.
     """
@@ -145,6 +146,7 @@ class Config:
     explainer: ExplainerConfig = field(default_factory=ExplainerConfig)
     explanation: ExplanationConfig = field(default_factory=ExplanationConfig)
     evaluation: EvaluationConfig = field(default_factory=EvaluationConfig)
+    experiment_name: str = MISSING
     run_name: str = MISSING
     output_root: str = MISSING
 

@@ -13,8 +13,8 @@ from cbm_quality_faithfulness.evaluation.compactness import (
 )
 from cbm_quality_faithfulness.evaluation.quality import (
     measure_concept_auc,
+    measure_concept_confidence,
     measure_concept_f1,
-    measure_concept_relevance,
     measure_disentanglement,
     measure_impurity,
     measure_label_f1,
@@ -36,19 +36,16 @@ def score_quality(
     Returns:
         scores: One value per metric.
     """
-    concept_labels, seed = predictions.concept_labels, evaluation_config.seed
+    seed = evaluation_config.seed
     with parallel_config(n_jobs=evaluation_config.workers):
-        learned = measure_concept_relevance(
-            predictions.activations, concept_labels, seed
-        )
-        true = measure_concept_relevance(concept_labels, concept_labels, seed)
         return {
             "concept_f1": measure_concept_f1(predictions),
+            "concept_confidence": measure_concept_confidence(predictions),
             "label_f1": measure_label_f1(predictions),
             "concept_auc": measure_concept_auc(predictions),
             "leakage": measure_leakage(predictions, seed),
-            "disentanglement": measure_disentanglement(learned),
-            "impurity": measure_impurity(learned, true),
+            "disentanglement": measure_disentanglement(predictions, seed),
+            "impurity": measure_impurity(predictions, seed),
         }
 
 

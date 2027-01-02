@@ -6,7 +6,7 @@ import numpy as np
 from ccbm.data import Data
 
 from cbm_quality_faithfulness.configs import CorruptionConfig, ModelConfig
-from cbm_quality_faithfulness.corrupt import CORRUPTIONS
+from cbm_quality_faithfulness.corrupt import corrupt_concept_labels
 from cbm_quality_faithfulness.dataset import Split
 from cbm_quality_faithfulness.models.cbm import ConceptBottleneckModel
 
@@ -29,9 +29,8 @@ def train(
         model: The trained model.
     """
     in_train = data.split == Split.train
-    concept_labels = CORRUPTIONS[corruption_config.method](
+    concept_labels = corrupt_concept_labels(
         data.concept_labels[in_train],
-        data.labels[in_train],
         data.attribute_groups,
         corruption_config.rate,
         corruption_config.seed,
