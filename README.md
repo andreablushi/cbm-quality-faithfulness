@@ -37,6 +37,7 @@ uv run python scripts/pipeline.py                                          # the
 uv run python scripts/pipeline.py corruption.rate=0.2 corruption.seed=1    # one corrupted model
 uv run python scripts/pipeline.py experiment=corruption_concept_labels     # the clean model and four corrupted ones
 uv run python scripts/pipeline.py experiment=probe_regularization          # the clean model with a less and less regularized concept probe
+uv run python scripts/pipeline.py experiment=corruption_confident_concepts # the corruption rates with a less regularized concept probe
 ```
 
 Each file in `configs/experiment/` states every parameter that affects the results of its runs, so a changed default never alters it.
