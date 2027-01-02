@@ -6,7 +6,7 @@ from itertools import product
 
 import numpy as np
 import pandas as pd
-from scipy.stats import pearsonr, spearmanr
+from scipy.stats import PermutationMethod, pearsonr
 
 CONTROL = "label_f1"
 QUALITIES = {
@@ -70,7 +70,11 @@ def correlate_quality_with_compactness(
     for name, runs in comparable.items():
         ranks = correlate_metrics(runs)
         for outcome, quality in product(OUTCOMES, QUALITIES):
-            spearman = spearmanr(runs[quality], runs[outcome])
+            spearman = pearsonr(
+                runs[quality].rank(),
+                runs[outcome].rank(),
+                method=PermutationMethod(rng=0),
+            )
             pearson = pearsonr(runs[quality], runs[outcome])
             row = {
                 "name": name,

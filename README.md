@@ -35,7 +35,8 @@ uv run python scripts/report.py                         # tables and figures of 
 ```bash
 uv run python scripts/pipeline.py                                          # the clean model
 uv run python scripts/pipeline.py corruption.rate=0.2 corruption.seed=1    # one corrupted model
-uv run python scripts/pipeline.py experiment=corruption                    # the clean model and four corrupted ones
+uv run python scripts/pipeline.py experiment=corruption_per_image          # the clean model and four corrupted ones
+uv run python scripts/pipeline.py experiment=corruption_per_class          # the same four rates, with errors shared by each class
 ```
 
 Each file in `configs/experiment/` states every parameter that affects the results of its runs, so a changed default never alters it.
@@ -52,7 +53,7 @@ Each run is kept in `outputs/<stage>/<run_name>/` with its config, explanations 
 cp .env.example .env    # then fill it in
 scripts/slurm/utils/submit.sh setup
 scripts/slurm/utils/submit.sh train --clip-only
-JOBS=3 scripts/slurm/utils/submit.sh pipeline experiment=corruption
+JOBS=3 scripts/slurm/utils/submit.sh pipeline experiment=corruption_per_image
 scripts/slurm/utils/submit.sh report
 ```
 
