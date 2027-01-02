@@ -1,0 +1,19 @@
+# @package _global_
+# The models of corruption_concept_labels_celeba.yaml at rates that never reverse a concept.
+defaults:
+  # Model, as a file of configs/model.
+  - /model: cbm
+
+dataset:
+  # Dataset, as ccbm names it.
+  name: celeba
+  # Folder the dataset was extracted to.
+  root: ${oc.env:CBM_DATA_ROOT,data}/CelebA
+
+hydra:
+  # One run for each rate.
+  mode: MULTIRUN
+  sweeper:
+    params:
+      # Clean labels first, then higher rates, up to random labels at 0.5.
+      corruption_rate: 0.0,0.1,0.2,0.3,0.4,0.5
