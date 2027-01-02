@@ -13,8 +13,8 @@ from cbm_quality_faithfulness.evaluation.correlation import (
     correlate_quality_with_compactness,
     list_comparable_runs,
 )
-from cbm_quality_faithfulness.evaluation.visualization.correlation_table import (
-    plot_correlation_table,
+from cbm_quality_faithfulness.evaluation.visualization.confidence_scatter import (
+    plot_confidence_scatters,
 )
 from cbm_quality_faithfulness.evaluation.visualization.quality_scatter import (
     plot_quality_scatters,
@@ -82,4 +82,4 @@ def write_report(experiment: Path) -> None:
     correlations.to_csv(directory / "correlations.csv", index=False)
     print(correlations.to_string(index=False))
     plot_quality_scatters(comparable, correlations, directory)
-    plot_correlation_table(correlations, directory)
+    plot_confidence_scatters(comparable, correlations, directory)

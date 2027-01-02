@@ -10,10 +10,6 @@ dataset:
   # Folder the dataset was extracted to.
   root: ${oc.env:CBM_DATA_ROOT,data}/CUB_200_2011
 
-model:
-  # Strength of the L2 penalty on the concept probe.
-  probe_l2_strength: 1.0
-
 hydra:
   # One run for each rate.
   mode: MULTIRUN

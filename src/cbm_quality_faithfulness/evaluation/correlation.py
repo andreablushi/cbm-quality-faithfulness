@@ -9,13 +9,13 @@ from scipy.stats import PermutationMethod, pearsonr
 
 QUALITIES = {
     "concept_f1": "Concept F1 ↑",
-    "concept_confidence": "Concept confidence",
     "concept_auc": "Concept AUC ↑",
     "disentanglement": "Disentanglement ↑",
     "leakage": "Leakage ↓",
     "impurity": "Impurity ↓",
     "label_f1": "Class F1 ↑",
 }
+CONFIDENCE = {"concept_confidence": "Concept confidence"}
 OUTCOMES = {
     "explanation_size": "Mean explanation size",
     "values_per_group": "Values per concept group",
@@ -42,7 +42,7 @@ def list_comparable_runs(scores: pd.DataFrame) -> dict[str, pd.DataFrame]:
 def correlate_quality_with_compactness(
     comparable: dict[str, pd.DataFrame],
 ) -> pd.DataFrame:
-    """Return how each quality goes with each outcome.
+    """Return how each quality, and the confidence, goes with each outcome.
 
     Args:
         comparable: The comparable runs, by name.
@@ -52,7 +52,7 @@ def correlate_quality_with_compactness(
     """
     rows = []
     for name, runs in comparable.items():
-        for outcome, quality in product(OUTCOMES, QUALITIES):
+        for outcome, quality in product(OUTCOMES, QUALITIES | CONFIDENCE):
             spearman = pearsonr(
                 runs[quality].rank(),
                 runs[outcome].rank(),

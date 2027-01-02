@@ -5,4 +5,4 @@ activation: prob
 l2_strength: 1.0
 
 # Strength of the L2 penalty on the concept probe, lower for more confident concepts.
-probe_l2_strength: ???
+probe_l2_strength: 1.0
